@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Interview Report - Interview Assistant{% endblock %}
+{% block page_title %}Interview Report{% endblock %}
+{% block content %}
+<div class="mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <h5>{{ session.topic or 'Mock Interview Summary' }}</h5>
+        <p class="text-muted mb-0">Completed on {{ session.completed_at.strftime('%Y-%m-%d %H:%M') if session.completed_at else 'In progress' }}</p>
+    </div>
+    {% if not pdf_mode %}
+    <a href="{{ url_for('download_report', session_id=session.id) }}" class="btn btn-outline-secondary">Download PDF</a>
+    {% endif %}
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h6>Summary</h6>
+                <p>{{ report.summary }}</p>
+                <h6>Strengths</h6>
+                <p>{{ report.strengths or 'No strengths captured yet.' }}</p>
+                <h6>Weaknesses</h6>
+                <p>{{ report.weaknesses or 'No weak areas captured yet.' }}</p>
+                <h6>Improvement Suggestions</h6>
+                <p>{{ report.suggestions or 'Complete more interviews to get recommendations.' }}</p>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6>Questions and Feedback</h6>
+                {% for answer in answers %}
+                <div class="mb-4">
+                    <p class="mb-2"><strong>Q{{ loop.index }}:</strong> {{ question_map[answer.question_id].prompt }}</p>
+                    <p class="mb-2"><strong>Your answer:</strong> {{ answer.answer_text }}</p>
+                    <p class="mb-1"><strong>Score:</strong> {{ '%.1f'|format(answer.score or 0) }}/10</p>
+                    <p class="mb-1"><strong>Accuracy:</strong> {{ answer.technical_accuracy }}</p>
+                    <p class="mb-1"><strong>Communication:</strong> {{ answer.communication_quality }}</p>
+                    <p class="mb-1"><strong>Missing Points:</strong> {{ answer.missing_points or 'N/A' }}</p>
+                    <p class="mb-1"><strong>Improved Answer:</strong> {{ answer.improved_answer or 'N/A' }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h6>Session Details</h6>
+                <p><strong>Status:</strong> {{ session.status }}</p>
+                <p><strong>Readiness score:</strong> {{ '%.1f'|format(session.readiness_score or 0) }}/10</p>
+                <p><strong>Question count:</strong> {{ answers|length }}</p>
+                <p><strong>Total time:</strong> {{ answers|map(attribute='time_taken')|sum }} seconds</p>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6>Score Breakdown</h6>
+                <canvas id="reportChart" class="mb-3" width="400" height="240"></canvas>
+                <ul class="list-group list-group-flush">
+                    {% for category, score in score_breakdown.items() %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ category }}
+                        <span>{{ '%.1f'|format(score) }}/10</span>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item">No category breakdown available.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if not pdf_mode %}
+<script>
+const ctx = document.getElementById('reportChart');
+if (ctx) {
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ score_breakdown.keys()|list|tojson }},
+            datasets: [{
+                data: {{ score_breakdown.values()|list|tojson }},
+                backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#6c757d']
+            }]
+        }
+    });
+}
+</script>
+{% endif %}
+{% endblock %}

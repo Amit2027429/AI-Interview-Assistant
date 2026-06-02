@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Mock Interview - Interview Assistant{% endblock %}
+{% block page_title %}Mock Interview{% endblock %}
+{% block content %}
+{% if initializing %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">Prepare your mock interview</h5>
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Session Topic</label>
+                <input type="text" class="form-control" name="topic" placeholder="Full-stack developer practice" value="Mock Interview">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Categories</label>
+                <select class="form-select" name="category" multiple>
+                    <option selected>Technical</option>
+                    <option selected>HR</option>
+                    <option selected>Project-Based</option>
+                    <option selected>Aptitude</option>
+                </select>
+                <small class="text-muted">Hold Ctrl/Cmd to select multiple categories.</small>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Difficulty</label>
+                    <select class="form-select" name="difficulty">
+                        <option>Easy</option>
+                        <option selected>Medium</option>
+                        <option>Hard</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Question Count</label>
+                    <input type="number" class="form-control" name="count" min="3" max="12" value="6">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Start Interview</button>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">Question {{ answer_index }} of {{ total_questions }}</h5>
+        <p class="text-muted">Category: {{ question.category }} | Difficulty: {{ question.difficulty }}</p>
+        <div class="mb-4">
+            <strong>{{ question.prompt }}</strong>
+        </div>
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Your Answer</label>
+                <textarea class="form-control" name="answer_text" rows="8" required>{{ current_answer.answer_text }}</textarea>
+            </div>
+            <input type="hidden" name="time_taken" id="time_taken" value="0">
+            <button type="submit" class="btn btn-success">Submit Answer</button>
+        </form>
+        <div class="mt-4 text-muted">
+            <p>Answer the question thoughtfully. Your response will be evaluated for accuracy and communication quality.</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+let startTime = Date.now();
+const form = document.querySelector('form');
+if (form) {
+    form.addEventListener('submit', () => {
+        const now = Date.now();
+        const elapsed = Math.round((now - startTime) / 1000);
+        const field = document.getElementById('time_taken');
+        if (field) field.value = elapsed;
+    });
+}
+</script>
+{% endblock %}

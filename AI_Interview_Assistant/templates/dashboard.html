@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Interview Assistant{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card border-start border-4 border-primary shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted">Overall Readiness</h6>
+                        <h3>{{ metrics.readiness or 0 }}%</h3>
+                        <div class="progress mt-3" style="height: 8px;">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ metrics.readiness or 0 }}%;"></div>
+                        </div>
+                        <small class="text-muted">Based on completed interview sessions.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-start border-4 border-success shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted">Average Score</h6>
+                        <h3>{{ metrics.average_score or 0 }}/10</h3>
+                        <small class="text-muted">Across {{ metrics.completed_sessions }} completed sessions.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-start border-4 border-warning shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted">Sessions Completed</h6>
+                        <h3>{{ metrics.completed_sessions }}/{{ metrics.total_sessions }}</h3>
+                        <small class="text-muted">Interview history and performance trends.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-start border-4 border-info shadow-sm">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted">Top Weak Areas</h6>
+                        <p class="mb-0">{{ metrics.top_weaknesses | join(', ') if metrics.top_weaknesses else 'None yet' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4 shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Interview History</h5>
+                <form class="d-flex" method="GET" action="{{ url_for('dashboard') }}">
+                    <input class="form-control form-control-sm me-2" type="search" placeholder="Search sessions" name="q" value="{{ query }}">
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">Search</button>
+                </form>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Topic</th>
+                                <th>Status</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in (search_results if query else interview_history) %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ item.topic or 'Practice Interview' }}</td>
+                                    <td>{{ item.status.replace('_', ' ').title() }}</td>
+                                    <td>{{ '%.1f'|format(item.readiness_score or 0) }}</td>
+                                    <td>{{ item.started_at.strftime('%Y-%m-%d') }}</td>
+                                    <td><a href="{{ url_for('report', session_id=item.id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                                </tr>
+                            {% else %}
+                                <tr><td colspan="6" class="text-center py-4">No interview sessions yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Profile</h5>
+                <p class="mb-1"><strong>Username:</strong> {{ current_user.username }}</p>
+                <p class="mb-1"><strong>Email:</strong> {{ current_user.email }}</p>
+                <p class="mb-1"><strong>Resume uploaded:</strong> {{ resume.created_at.strftime('%Y-%m-%d') if resume else 'No resume yet' }}</p>
+                {% if resume %}
+                <p class="mb-1"><strong>ATS Score:</strong> {{ resume.ats_score }}%</p>
+                <p class="mb-1"><strong>Top Skills:</strong> {{ resume.skills or 'No skills extracted' }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h5 class="card-title">Personalized Roadmap</h5>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">Upload resume and validate skills.</li>
+                    <li class="list-group-item">Generate tailored questions.</li>
+                    <li class="list-group-item">Complete a mock interview.</li>
+                    <li class="list-group-item">Review AI feedback and improve.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h5 class="card-title">Action Center</h5>
+                <a href="{{ url_for('upload_resume') }}" class="btn btn-primary w-100 mb-2">Upload Resume</a>
+                <a href="{{ url_for('interview') }}" class="btn btn-outline-primary w-100">Start Mock Interview</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

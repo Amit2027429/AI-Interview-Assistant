@@ -1,0 +1,14 @@
+.app-shell { min-height: 100vh; }
+.sidebar { width: 260px; min-height: 100vh; position: sticky; top: 0; }
+.sidebar .nav-link { color: rgba(255,255,255,0.85); }
+.sidebar .nav-link:hover { color: #fff; }
+.main-content { background: #f7f8fb; }
+.theme-dark .main-content { background: #12131a; color: #e8eaed; }
+.theme-dark .card { background: #1f2230; border-color: #2f3243; }
+.theme-dark .table { color: #e8eaed; }
+.theme-dark .table thead { color: #adb5bd; }
+.theme-dark .form-control, .theme-dark .form-select { background: #1f2230; color: #e8eaed; border-color: #2f3243; }
+.theme-dark .btn-outline-secondary { color: #e8eaed; border-color: #5e6278; }
+.theme-dark .btn-outline-secondary:hover { background: rgba(255,255,255,0.08); }
+.sidebar-footer { position: absolute; bottom: 0; width: 100%; }
+.card { border-radius: 1rem; }

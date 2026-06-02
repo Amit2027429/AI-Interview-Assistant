@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Upload Resume - Interview Assistant{% endblock %}
+{% block page_title %}Resume Upload{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Upload Resume</h5>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Resume File</label>
+                        <input class="form-control" type="file" name="resume" accept=".pdf,.docx" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Upload and Parse</button>
+                </form>
+                <p class="text-muted mt-3">Supports PDF and DOCX uploads. Extracted skills and experience are used for AI question generation.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Resume Summary</h5>
+                {% if resume %}
+                <div class="mb-3">
+                    <strong>Uploaded:</strong> {{ resume.created_at.strftime('%Y-%m-%d') }}
+                </div>
+                <div class="mb-3"><strong>ATS Score:</strong> {{ resume.ats_score }}%</div>
+                <div class="mb-3"><strong>Skills:</strong> <span>{{ resume.skills }}</span></div>
+                <div class="mb-3"><strong>Education:</strong> <span>{{ resume.education }}</span></div>
+                <div class="mb-3"><strong>Projects:</strong> <span>{{ resume.projects }}</span></div>
+                <div class="mb-3"><strong>Experience:</strong> <span>{{ resume.experience }}</span></div>
+                {% else %}
+                <p class="text-muted">No uploaded resume yet. Upload one to start generating personalized interview questions.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
